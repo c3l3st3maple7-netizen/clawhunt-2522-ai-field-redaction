@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -V
+
+      - name: Lint (ruff)
+        run: python -m ruff check --force-exclude app tests scripts
+
+      - name: Types (mypy)
+        run: python -m mypy app tests
+
+      - name: Tests (pytest -v)
+        run: python -m pytest -v
+
+      - name: Acceptance demo
+        run: python scripts/demo.py
+
+      - name: Byte-compile
+        run: python -m compileall -q app tests scripts

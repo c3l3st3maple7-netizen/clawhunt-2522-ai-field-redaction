@@ -1,0 +1,106 @@
+# 本地质量门实测输出（路径均相对仓库根；绝对路径已替换为 <repo> / <python>）
+# 环境: Python 3.12.16 / Linux x86_64 / 2026-12-11T01:19:29Z
+# 说明: 本单为纯函数模块，无数据库/外部服务；干净 Ubuntu + Python 3.11/3.12 的验证由 .github/workflows/ci.yml 承担。
+
+$ sh scripts/test.sh
+All checks passed!
+Success: no issues found in 14 source files
+.........................................................                [100%]
+57 passed in 1.50s
+exit=0
+
+$ python3 -m pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- <python>
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: <repo>
+configfile: pyproject.toml
+testpaths: tests
+plugins: asyncio-1.5.0, cov-7.1.0, hypothesis-6.170.28, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 57 items
+
+tests/test_adversarial.py::test_list_of_dicts_is_redacted_not_copied_through PASSED [  1%]
+tests/test_adversarial.py::test_bank_card_in_free_text_is_redacted PASSED [  3%]
+tests/test_adversarial.py::test_wechat_id_in_free_text_is_redacted PASSED [  5%]
+tests/test_adversarial.py::test_restore_roundtrip_covers_the_new_kinds PASSED [  7%]
+tests/test_adversarial.py::test_list_of_dicts_keeps_non_string_values PASSED [  8%]
+tests/test_adversarial.py::test_unknown_field_names_are_scanned PASSED   [ 10%]
+tests/test_adversarial.py::test_restore_keeps_two_digit_indexes_intact PASSED [ 12%]
+tests/test_adversarial.py::test_list_of_lists_is_descended PASSED        [ 14%]
+tests/test_adversarial.py::test_plus86_grouped_mobile_is_caught PASSED   [ 15%]
+tests/test_adversarial.py::test_numeric_mobile_is_caught PASSED          [ 17%]
+tests/test_adversarial.py::test_double_redaction_keeps_the_first_placeholder PASSED [ 19%]
+tests/test_adversarial.py::test_address_room_in_free_text_does_not_leak PASSED [ 21%]
+tests/test_crm.py::test_records_are_grouped_by_org PASSED                [ 22%]
+tests/test_crm.py::test_static_directory_serves_one_list PASSED          [ 24%]
+tests/test_redaction.py::test_ac1_thirty_fictional_samples_have_zero_sensitive_hits_in_the_request PASSED [ 26%]
+tests/test_redaction.py::test_ac2_same_phone_three_times_uses_one_placeholder_and_restores_verbatim PASSED [ 28%]
+tests/test_redaction.py::test_ac3_visit_minutes_replaces_the_company_name PASSED [ 29%]
+tests/test_redaction.py::test_ac3_lead_enrich_keeps_the_company_name_but_still_masks_people PASSED [ 31%]
+tests/test_redaction.py::test_alias_field_names_are_redacted PASSED      [ 33%]
+tests/test_redaction.py::test_unknown_field_name_is_still_scrubbed PASSED [ 35%]
+tests/test_redaction.py::test_numeric_mobile_field_is_redacted PASSED    [ 36%]
+tests/test_redaction.py::test_amounts_and_flags_are_untouched PASSED     [ 38%]
+tests/test_redaction.py::test_mapping_stays_server_side_and_payload_carries_only_the_flag PASSED [ 40%]
+tests/test_redaction.py::test_input_payload_is_not_mutated PASSED        [ 42%]
+tests/test_redaction.py::test_same_value_in_two_fields_shares_one_placeholder PASSED [ 43%]
+tests/test_redaction.py::test_mapping_expires_after_24_hours PASSED      [ 45%]
+tests/test_redaction.py::test_placeholder_numbers_are_not_reused_after_an_entry_expires PASSED [ 47%]
+tests/test_redaction.py::test_task_ids_are_isolated PASSED               [ 49%]
+tests/test_redaction.py::test_restore_does_not_confuse_phone_1_with_phone_10 PASSED [ 50%]
+tests/test_redaction.py::test_unknown_placeholder_keeps_the_output_and_sets_the_error_code PASSED [ 52%]
+tests/test_redaction.py::test_restore_returns_a_string PASSED            [ 54%]
+tests/test_redaction.py::test_nested_lists_and_dicts_are_redacted PASSED [ 56%]
+tests/test_redaction.py::test_redaction_is_idempotent PASSED             [ 57%]
+tests/test_redaction.py::test_wechat_label_is_kept_while_the_id_is_masked PASSED [ 59%]
+tests/test_redaction.py::test_formatted_mobile_and_landline_with_extension_restore_verbatim PASSED [ 61%]
+tests/test_redaction.py::test_address_in_free_text_is_redacted PASSED    [ 63%]
+tests/test_redaction.py::test_contact_dictionary_is_loaded_per_org_from_the_crm_stub PASSED [ 64%]
+tests/test_redaction.py::test_longest_contact_name_wins PASSED           [ 66%]
+tests/test_redaction.py::test_placeholders_are_numbered_per_kind PASSED  [ 68%]
+tests/test_redaction.py::test_payload_must_be_a_mapping PASSED           [ 70%]
+tests/test_redaction.py::test_org_list_is_redacted_when_the_task_does_not_allow_it PASSED [ 71%]
+tests/test_redis_store.py::test_put_and_lookup_roundtrip PASSED          [ 73%]
+tests/test_redis_store.py::test_keys_contain_the_task_id_and_the_ttl_is_set PASSED [ 75%]
+tests/test_redis_store.py::test_indexes_are_monotonic_per_task_and_kind PASSED [ 77%]
+tests/test_redis_store.py::test_a_second_worker_restores_from_shared_redis PASSED [ 78%]
+tests/test_redis_store.py::test_default_store_prefers_redis_when_a_url_is_set PASSED [ 80%]
+tests/test_redis_store.py::test_the_in_memory_store_has_the_same_interface PASSED [ 82%]
+tests/test_redis_store.py::test_clear_task_removes_only_that_task PASSED [ 84%]
+tests/test_rules_config.py::test_default_rules_expose_the_documented_tables PASSED [ 85%]
+tests/test_rules_config.py::test_normalize_key_removes_separators_and_case PASSED [ 87%]
+tests/test_rules_config.py::test_a_new_rule_works_from_the_config_file_alone PASSED [ 89%]
+tests/test_rules_config.py::test_exempt_field_is_left_alone PASSED       [ 91%]
+tests/test_rules_config.py::test_invalid_regex_is_rejected PASSED        [ 92%]
+tests/test_rules_config.py::test_unknown_named_group_is_rejected PASSED  [ 94%]
+tests/test_rules_config.py::test_zero_ttl_is_rejected PASSED             [ 96%]
+tests/test_rules_config.py::test_missing_file_is_reported PASSED         [ 98%]
+tests/test_redaction.py::test_ac4_no_original_sensitive_value_appears_in_the_application_log PASSED [100%]
+
+============================== 57 passed in 1.14s ==============================
+exit=0
+
+$ python3 scripts/demo.py
+restore: 1 unknown placeholder(s), first=[PERSON_7] task=demo-missing
+== 1. 30 条虚构样例：脱敏后扫描模型请求体 ==
+   samples=30 phone_hits=0 email_hits=0 id_card_hits=0 bank_hits=0
+   样例 (task-001) 请求体载荷:
+     before: {"name": "张小明", "mobile": "13800010000", "email": "contact01@example-fictional.test", "company_name": "星海创意科技"}
+     after : {"name": "[PERSON_1]", "mobile": "[PHONE_1]", "email": "[EMAIL_1]", "company_name": "[ORG_1]"}
+     note  : [PERSON_1]来电，手机 [PHONE_1]，邮箱 [EMAIL_1]，希望了解[ORG_1]的入驻方案。
+== 2. 同一手机号 3 次 -> 同一占位符，回填逐字一致 ==
+   redacted: 第一次 [PHONE_1]，第二次 [PHONE_1]，第三次 [PHONE_1]。
+   tokens=['[PHONE_1]'] restored_verbatim=True error_code=None
+== 3. 企业名：visit_minutes 替换 / lead_enrich 保留 ==
+   visit_minutes: company_name=[ORG_1] note=拜访[ORG_1]
+   lead_enrich  : company_name=星海创意科技 note=拜访星海创意科技
+== 4. 未知占位符 -> error_code=UNKNOWN_PLACEHOLDER ==
+   output='确认 [PERSON_7]' error_code=UNKNOWN_PLACEHOLDER
+== 5. 规则表 ==
+   rules_version=1 ttl=86400s patterns=['ID', 'BANK', 'PHONE', 'TEL', 'EMAIL', 'WECHAT', 'ADDR']
+   org_allowed=['lead_dedup', 'lead_enrich'] field_keys=89 suffixes=50
+
+ALL DEMO CHECKS PASSED
+exit=0

@@ -1,0 +1,6 @@
+# 运行期：Python 3.11+ 标准库（tomllib / re / logging），无第三方 SDK、无外呼。
+# 生产映射表用 Redis 时另装 redis（可选，见 README「对接点」）。
+# 以下仅测试与静态检查需要：
+pytest==9.2.0
+ruff==0.17.6
+mypy==2.4.1

@@ -1,0 +1,213 @@
+# 招商 AI 字段级脱敏规则（S5-SAI-002 / #2522）
+#
+# 本文件是唯一的规则来源：新增规则不需要改代码。
+#   1) 字段名规则：在 [field_kinds]（精确匹配，键会去掉 _ - 空格 并转小写）或
+#      [field_suffixes]（后缀匹配，用于 mobile_2 / contactPhone 这类动态键名）里加一行。
+#   2) 正文字段规则：在 [patterns.<KIND>] 里加一条 regex，并把 KIND 写进 pattern_order
+#      （省略 pattern_order 时新规则排在最后）。
+#   3) 只有 [org].allowed_task_types 里的任务允许保留工商登记名称。
+# 占位符种类（KIND）必须是 [A-Z][A-Z0-9_]*，且同一原值在同一 task_id 内复用同一占位符。
+
+version = 1
+# 映射表 TTL：24 小时，到期即不可回填（Redis 侧以 EX 实现）。
+mapping_ttl_seconds = 86400
+placeholder_format = "[{kind}_{n}]"
+redacted_flag = "redacted"
+# true：任何未被字段规则命中的字符串也走一遍正文层扫描（安全网，防止键名未知导致漏脱敏）。
+scan_unknown_fields = true
+
+[org]
+# 仅这两个任务允许保留工商登记名称（公开信息），其余任务替换为 [ORG_n]。
+allowed_task_types = ["lead_enrich", "lead_dedup"]
+
+# ---------------------------------------------------------------- 字段层
+[field_kinds]
+"name" = "PERSON"
+"contact" = "PERSON"
+"contact_name" = "PERSON"
+"customer_name" = "PERSON"
+"signer" = "PERSON"
+"signer_name" = "PERSON"
+"receiver" = "PERSON"
+"legal_person" = "PERSON"
+"employee_name" = "PERSON"
+"姓名" = "PERSON"
+"联系人" = "PERSON"
+"联系人姓名" = "PERSON"
+"客户姓名" = "PERSON"
+"负责人" = "PERSON"
+"签约人" = "PERSON"
+"法定代表人" = "PERSON"
+
+"mobile" = "PHONE"
+"mobile_phone" = "PHONE"
+"phone" = "PHONE"
+"phone_number" = "PHONE"
+"cell_phone" = "PHONE"
+"contact_phone" = "PHONE"
+"contact_mobile" = "PHONE"
+"手机" = "PHONE"
+"手机号" = "PHONE"
+"手机号码" = "PHONE"
+
+"tel" = "TEL"
+"telephone" = "TEL"
+"landline" = "TEL"
+"office_tel" = "TEL"
+"office_phone" = "TEL"
+"固定电话" = "TEL"
+"座机" = "TEL"
+"座机号" = "TEL"
+
+"email" = "EMAIL"
+"email_address" = "EMAIL"
+"mail" = "EMAIL"
+"邮箱" = "EMAIL"
+"电子邮箱" = "EMAIL"
+"邮件地址" = "EMAIL"
+
+"wechat" = "WECHAT"
+"wechat_id" = "WECHAT"
+"weixin" = "WECHAT"
+"weixin_id" = "WECHAT"
+"wx" = "WECHAT"
+"微信" = "WECHAT"
+"微信号" = "WECHAT"
+
+"id_card" = "ID"
+"id_number" = "ID"
+"id_no" = "ID"
+"identity_card" = "ID"
+"identity_number" = "ID"
+"身份证" = "ID"
+"身份证号" = "ID"
+"身份证号码" = "ID"
+"证件号" = "ID"
+
+"bank_account" = "BANK"
+"bank_card" = "BANK"
+"bank_card_no" = "BANK"
+"account_no" = "BANK"
+"account_number" = "BANK"
+"card_no" = "BANK"
+"银行账号" = "BANK"
+"银行卡号" = "BANK"
+"收款账号" = "BANK"
+
+"address" = "ADDR"
+"addr" = "ADDR"
+"detail_address" = "ADDR"
+"detailed_address" = "ADDR"
+"home_address" = "ADDR"
+"office_address" = "ADDR"
+"mailing_address" = "ADDR"
+"地址" = "ADDR"
+"详细地址" = "ADDR"
+"联系地址" = "ADDR"
+"办公地址" = "ADDR"
+"通讯地址" = "ADDR"
+
+"company_name" = "ORG"
+"company" = "ORG"
+"org_name" = "ORG"
+"organization" = "ORG"
+"organization_name" = "ORG"
+"enterprise_name" = "ORG"
+"corporate_name" = "ORG"
+"公司" = "ORG"
+"公司名称" = "ORG"
+"企业" = "ORG"
+"企业名称" = "ORG"
+"单位名称" = "ORG"
+
+# 后缀规则（键名归一化后以这些串结尾即命中；先长后短，精确匹配优先）
+[field_suffixes]
+"contactname" = "PERSON"
+"customername" = "PERSON"
+"signername" = "PERSON"
+"legalperson" = "PERSON"
+"姓名" = "PERSON"
+"mobilephone" = "PHONE"
+"contactphone" = "PHONE"
+"contactmobile" = "PHONE"
+"phonenumber" = "PHONE"
+"mobile" = "PHONE"
+"phone" = "PHONE"
+"手机" = "PHONE"
+"telephone" = "TEL"
+"landline" = "TEL"
+"办公电话" = "TEL"
+"电话" = "TEL"
+"emailaddress" = "EMAIL"
+"email" = "EMAIL"
+"邮箱" = "EMAIL"
+"wechatid" = "WECHAT"
+"wechat" = "WECHAT"
+"weixin" = "WECHAT"
+"微信" = "WECHAT"
+"identitycard" = "ID"
+"idcard" = "ID"
+"identitynumber" = "ID"
+"身份证" = "ID"
+"bankaccount" = "BANK"
+"bankcardno" = "BANK"
+"bankcard" = "BANK"
+"accountnumber" = "BANK"
+"accountno" = "BANK"
+"cardno" = "BANK"
+"银行卡号" = "BANK"
+"银行账号" = "BANK"
+"detailedaddress" = "ADDR"
+"detailaddress" = "ADDR"
+"mailingaddress" = "ADDR"
+"officeaddress" = "ADDR"
+"homeaddress" = "ADDR"
+"address" = "ADDR"
+"地址" = "ADDR"
+"companyname" = "ORG"
+"organizationname" = "ORG"
+"enterprisename" = "ORG"
+"corporatename" = "ORG"
+"orgname" = "ORG"
+"公司名称" = "ORG"
+"企业名称" = "ORG"
+"单位名称" = "ORG"
+
+[free_text_fields]
+fields = ["transcript", "note", "notes", "memo", "remark", "remarks", "content",
+          "text", "summary", "comment", "message", "body", "detail", "description"]
+
+# 明确不含个人信息的业务键：整值保留（字段层与正文层都跳过）。
+# 只放确证过的键名，例如 "order_no"；默认空。
+[exempt_fields]
+fields = []
+
+# ---------------------------------------------------------------- 正文层
+# 顺序=替换顺序。ID 先于 BANK（18 位身份证不要再被当成卡号），BANK 先于 PHONE/TEL。
+pattern_order = ["ID", "BANK", "PHONE", "TEL", "EMAIL", "WECHAT", "ADDR"]
+
+[patterns.ID]
+regex = '''(?<![0-9])[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?![\dXx])'''
+
+[patterns.BANK]
+regex = '''(?<!\d)\d{16,19}(?!\d)'''
+
+# 大陆手机号，允许 +86 前缀与空格/连字符分组（分组号也要整体替换，回填才能逐字一致）
+[patterns.PHONE]
+regex = '''(?<!\d)(?:\+?86[-\s]?)?1[3-9]\d[-\s]?\d{4}[-\s]?\d{4}(?!\d)'''
+
+# 固定电话，可带分机：010-88886666-123
+[patterns.TEL]
+regex = '''(?<!\d)(?:\+?86[-\s]?)?0\d{2,3}[-\s]?\d{7,8}(?:[-\s]?\d{1,6})?(?!\d)'''
+
+[patterns.EMAIL]
+regex = '''[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}'''
+
+# 只替换微信号本身（group v），保留「微信:」标签，模型仍看得懂语义
+[patterns.WECHAT]
+regex = '''(?i)(?:微信号?|wechat(?:\s*id)?|weixin|wx|vx|v信)\s*[:：=]?\s*(?P<v>[A-Za-z][\-_A-Za-z0-9]{5,19})(?![\-_A-Za-z0-9])'''
+group = "v"
+
+# 正文里的详细地址：…市…区…路 9 号 / …街 12 号
+[patterns.ADDR]
+regex = '''(?:[\u4e00-\u9fa5]{2,8}(?:省|自治区))?(?:[\u4e00-\u9fa5]{2,8}市)?(?:[\u4e00-\u9fa5]{2,8}(?:区|县|新区))?[\u4e00-\u9fa5A-Za-z0-9]{0,12}(?:路|街|大道|道|巷|弄|胡同)\s*\d{1,5}\s*号(?:\s*[\u4e00-\u9fa5A-Za-z0-9\-\s]{0,8}?(?:室|层|楼|栋|单元|座)){0,3}'''
