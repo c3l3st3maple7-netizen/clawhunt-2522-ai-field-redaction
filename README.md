@@ -19,7 +19,7 @@
 | 规则加载与校验 | `app/modules/sai/rules.py` | TOML → `RuleSet`；正则/种类/占位符格式错误在启动时即失败 |
 | 映射表（服务端） | `app/modules/sai/store.py`、`app/modules/sai/store_redis.py` | 内存版（测试/单进程）与 Redis 版（生产）同一接口 |
 | CRM 人名词典接口桩 | `app/modules/sai/crm.py` | `names_for_org(org_id)`，S2-CRM 未上线前的 mock |
-| 单元测试 | `tests/`（57 项） | 含 30 条虚构样例 `tests/data/fictional_samples.json` |
+| 单元测试 | `tests/`（59 项） | 含 30 条虚构样例 `tests/data/fictional_samples.json` |
 | 验收演示 | `scripts/demo.py` | 不改任何代码、不装 pytest 也能跑出 AC1~AC3 的证据 |
 | 质量门 | `scripts/test.sh`、`.github/workflows/ci.yml` | ruff + mypy + pytest；CI 在干净 Ubuntu 上跑 Python 3.11 / 3.12 |
 | 实测输出 | `docs/test-results.txt` | 本地真实执行的命令与结果（已去掉绝对路径） |
@@ -49,12 +49,13 @@ if restored.error_code == "UNKNOWN_PLACEHOLDER":           # ④ 未知占位符
 ```sh
 python3 -m pip install -r requirements.txt
 
-sh scripts/test.sh          # ruff 0 + mypy 0 + pytest（无外部服务，57 passed）
+sh scripts/test.sh          # ruff 0 + mypy 0 + pytest（无外部服务，59 passed）
 python3 -m pytest -v        # 逐条用例
 python3 scripts/demo.py     # AC1~AC4 的端到端演示（仅标准库，不需要 pytest）
 ```
 
 运行期只用 Python 3.11+ 标准库（`re`、`logging`、`tomllib`）；`redis` 仅在设置 `REDIS_URL` 时才需要（见 §8）。
+`scripts/test.sh` 与 `scripts/demo.py` 会先检查解释器版本：低于 3.11 直接给出 "Python 3.11+ is required" 而不是 `ModuleNotFoundError`。
 
 ## 4. 规则表
 
@@ -111,6 +112,7 @@ allowed_task_types = ["lead_enrich", "lead_dedup"]   # 工商登记名称=公开
 * 同一原值出现在不同字段/不同种类（如 `mobile` 与 `tel` 都是同一串）时复用**同一个**占位符。
 * 映射键含 `task_id`，TTL 24 小时；`restore` 只认本任务的占位符，任务之间互不可见。
 * 同一载荷重复脱敏保持幂等（网关重试不会把 `[PERSON_1]` 再包一层）。
+* 回填是**单遍** `re.sub`：先去占位符正则整体扫描、再按映射替换，替换出来的文本不会被二次扫描。因此相邻 token（`[PHONE_1][PHONE_2]`）、多位数序号（`[PHONE_1]` 与 `[PHONE_10]`）、以及原值本身含占位符字面量都不会串号或套娃（`test_restore_handles_adjacent_tokens`、`test_restore_does_not_rescan_the_text_it_just_inserted`）。
 
 ## 5. 新增规则的方法（不改代码）
 
@@ -176,7 +178,7 @@ fields = ["order_no"]     # 只放确证过的键名；命中后该字段原样�
 ```
 ruff check --force-exclude app tests scripts   → All checks passed!
 mypy app tests                                  → Success: no issues found in 14 source files
-pytest -v                                       → 57 passed
+pytest -v                                       → 59 passed
 scripts/demo.py                                 → samples=30 phone_hits=0 email_hits=0 id_card_hits=0 bank_hits=0
                                                   tokens=['[PHONE_1]'] restored_verbatim=True
                                                   visit_minutes=[ORG_1] / lead_enrich=星海创意科技

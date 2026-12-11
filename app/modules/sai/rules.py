@@ -8,11 +8,15 @@ file so a typo fails at import time instead of silently leaking a field.
 from __future__ import annotations
 
 import re
-import tomllib
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+try:  # Python 3.11+ ships tomllib; fail with a readable message elsewhere
+    import tomllib
+except ModuleNotFoundError as exc:  # pragma: no cover - depends on interpreter
+    raise RuntimeError("Python 3.11+ is required (tomllib is in the standard library)") from exc
 
 DEFAULT_RULES_PATH = Path(__file__).with_name("redaction_rules.toml")
 

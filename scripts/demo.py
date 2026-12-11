@@ -16,6 +16,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+if sys.version_info < (3, 11):  # noqa: UP036 - runtime guard for a plain `python3` on 3.10
+    raise SystemExit("Python 3.11+ is required (tomllib is in the standard library)")
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))

@@ -291,6 +291,23 @@ def test_restore_does_not_confuse_phone_1_with_phone_10() -> None:
     assert restored == "，".join(phones)
 
 
+def test_restore_handles_adjacent_tokens() -> None:
+    phones = [f"1370000{i:04d}" for i in range(1, 12)]
+    store = InMemoryMappingStore()
+    redacted = redact({"task_id": "t-adj", "note": " ".join(phones)}, "visit_minutes", store=store)
+    glued = redacted["note"].replace(" ", "")          # [PHONE_1][PHONE_2]...[PHONE_11]
+    assert glued.startswith("[PHONE_1][PHONE_2]")
+    assert restore(glued, "t-adj", store=store) == "".join(phones)
+
+
+def test_restore_does_not_rescan_the_text_it_just_inserted() -> None:
+    store = InMemoryMappingStore()
+    store.put("t-nest", "[PHONE_2]", "[PERSON_1]")     # original value contains a token literal
+    result = restore("[PERSON_1]", "t-nest", store=store)
+    assert result == "[PHONE_2]", "single pass: the inserted text must not be re-scanned"
+    assert result.error_code is None
+
+
 def test_unknown_placeholder_keeps_the_output_and_sets_the_error_code() -> None:
     store = InMemoryMappingStore()
     redacted = redact({"task_id": "t-unk", "name": "郑海涛"}, "visit_minutes", store=store)
