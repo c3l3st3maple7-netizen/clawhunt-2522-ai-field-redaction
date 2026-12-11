@@ -10,6 +10,7 @@ per task type, and the unknown-placeholder error.  Exits 1 if any check fails.
 from __future__ import annotations
 
 import json
+import logging
 import re
 import sys
 from pathlib import Path
@@ -23,6 +24,31 @@ from app.redaction import redact, restore  # noqa: E402
 from app.rules import default_rules  # noqa: E402
 from app.store import InMemoryMappingStore  # noqa: E402
 from tests.samples import NAMES, samples  # noqa: E402
+
+
+class _LogCapture(logging.Handler):
+    """AC4 without pytest: keep every application log record for one scan."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.DEBUG)
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            self.messages.append(self.format(record))
+        except Exception:  # pragma: no cover
+            self.messages.append(str(record.msg))
+
+
+def sensitive_values() -> set[str]:
+    values: set[str] = set()
+    for row in samples():
+        for key in ("name", "mobile", "email", "id_card", "address", "bank_account", "wechat", "landline"):
+            value = row.get(key)
+            if isinstance(value, str):
+                values.add(value)
+    values.add("13912345678")
+    return values
 
 SCAN = {
     "phone": re.compile(r"(?<!\d)(?:\+?86[-\s]?)?1[3-9]\d[-\s]?\d{4}[-\s]?\d{4}(?!\d)"),
@@ -47,6 +73,20 @@ def request_body(redacted: dict[str, Any], task_type: str) -> str:
 
 def main() -> int:
     failures: list[str] = []
+    capture = _LogCapture()
+    capture.setFormatter(logging.Formatter("%(name)s %(levelname)s %(message)s"))
+    root = logging.getLogger()
+    previous_level = root.level
+    root.setLevel(logging.DEBUG)
+    root.addHandler(capture)
+    try:
+        return _run(failures, capture)
+    finally:
+        root.removeHandler(capture)
+        root.setLevel(previous_level)
+
+
+def _run(failures: list[str], capture: _LogCapture) -> int:
     store = InMemoryMappingStore()
 
     print("== 1. 30 条虚构样例：脱敏后扫描模型请求体 ==")
@@ -107,6 +147,15 @@ def main() -> int:
           f"patterns={[p.kind for p in rules.patterns]}")
     print(f"   org_allowed={sorted(rules.org_allowed_task_types)} "
           f"field_keys={len(rules.field_kinds)} suffixes={len(rules.field_suffixes)}")
+
+    print("== 6. 日志捕获（AC4，仅标准库） ==")
+    blob = "\n".join(capture.messages)
+    leaks = sorted(v for v in sensitive_values() if v and v in blob)
+    print(f"   records={len(capture.messages)} leaks={len(leaks)}")
+    if not capture.messages:
+        failures.append("no log records captured; AC4 check would be vacuous")
+    if leaks:
+        failures.append(f"original values in logs: {leaks[:3]}")
 
     if failures:
         print("\nFAILED:")

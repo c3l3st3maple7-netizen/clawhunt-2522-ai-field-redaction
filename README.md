@@ -51,7 +51,7 @@ python3 -m pip install -r requirements.txt
 
 sh scripts/test.sh          # ruff 0 + mypy 0 + pytest（无外部服务，57 passed）
 python3 -m pytest -v        # 逐条用例
-python3 scripts/demo.py     # AC1~AC3 的端到端演示（不需要 pytest）
+python3 scripts/demo.py     # AC1~AC4 的端到端演示（仅标准库，不需要 pytest）
 ```
 
 运行期只用 Python 3.11+ 标准库（`re`、`logging`、`tomllib`）；`redis` 仅在设置 `REDIS_URL` 时才需要（见 §8）。
@@ -180,6 +180,7 @@ pytest -v                                       → 57 passed
 scripts/demo.py                                 → samples=30 phone_hits=0 email_hits=0 id_card_hits=0 bank_hits=0
                                                   tokens=['[PHONE_1]'] restored_verbatim=True
                                                   visit_minutes=[ORG_1] / lead_enrich=星海创意科技
+                                                  records=1 leaks=0（AC4 日志捕获）
                                                   ALL DEMO CHECKS PASSED
 ```
 

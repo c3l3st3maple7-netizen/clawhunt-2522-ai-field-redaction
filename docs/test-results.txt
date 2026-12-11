@@ -1,12 +1,12 @@
 # 本地质量门实测输出（路径均相对仓库根；绝对路径已替换为 <repo> / <python>）
-# 环境: Python 3.12.16 / Linux x86_64 / 2026-12-11T01:19:29Z
+# 环境: Python 3.12.16 / Linux x86_64 / 2026-12-11T01:23:43Z
 # 说明: 本单为纯函数模块，无数据库/外部服务；干净 Ubuntu + Python 3.11/3.12 的验证由 .github/workflows/ci.yml 承担。
 
 $ sh scripts/test.sh
 All checks passed!
 Success: no issues found in 14 source files
 .........................................................                [100%]
-57 passed in 1.50s
+57 passed in 1.39s
 exit=0
 
 $ python3 -m pytest -v
@@ -79,11 +79,10 @@ tests/test_rules_config.py::test_zero_ttl_is_rejected PASSED             [ 96%]
 tests/test_rules_config.py::test_missing_file_is_reported PASSED         [ 98%]
 tests/test_redaction.py::test_ac4_no_original_sensitive_value_appears_in_the_application_log PASSED [100%]
 
-============================== 57 passed in 1.14s ==============================
+============================== 57 passed in 1.18s ==============================
 exit=0
 
 $ python3 scripts/demo.py
-restore: 1 unknown placeholder(s), first=[PERSON_7] task=demo-missing
 == 1. 30 条虚构样例：脱敏后扫描模型请求体 ==
    samples=30 phone_hits=0 email_hits=0 id_card_hits=0 bank_hits=0
    样例 (task-001) 请求体载荷:
@@ -101,6 +100,8 @@ restore: 1 unknown placeholder(s), first=[PERSON_7] task=demo-missing
 == 5. 规则表 ==
    rules_version=1 ttl=86400s patterns=['ID', 'BANK', 'PHONE', 'TEL', 'EMAIL', 'WECHAT', 'ADDR']
    org_allowed=['lead_dedup', 'lead_enrich'] field_keys=89 suffixes=50
+== 6. 日志捕获（AC4，仅标准库） ==
+   records=1 leaks=0
 
 ALL DEMO CHECKS PASSED
 exit=0
