@@ -404,6 +404,29 @@ def test_longest_contact_name_wins() -> None:
     assert out["note"].count("[PERSON_") == 2
 
 
+def test_single_character_dictionary_entry_is_ignored() -> None:
+    # CJK has no \b: a one-character term would match everywhere, so it is skipped.
+    redactor = Redactor(InMemoryMappingStore(), contact_names=["王", "王建国"])
+    out = redactor.redact({"task_id": "t-1ch", "note": "王建国与王经理"}, "visit_minutes", "t-1ch")
+    assert "王建国" not in out["note"]
+    assert "王经理" in out["note"]
+
+
+def test_address_field_is_replaced_whatever_its_format() -> None:
+    # field layer is key-based: no street suffix needed
+    payload = {"task_id": "t-addr-field", "address": "三层东侧洽谈区"}
+    out = redact(payload, "visit_minutes", store=InMemoryMappingStore())
+    assert out["address"] == "[ADDR_1]"
+
+
+def test_placeholder_never_contains_the_original_value() -> None:
+    phone = "13987654321"
+    redacted = redact({"task_id": "t-token", "mobile": phone}, "visit_minutes", store=InMemoryMappingStore())
+    token = redacted["mobile"]
+    assert token == "[PHONE_1]"
+    assert phone not in token and phone[-4:] not in token
+
+
 def test_placeholders_are_numbered_per_kind() -> None:
     payload = {
         "task_id": "t-kinds",

@@ -1,12 +1,12 @@
 # 本地质量门实测输出（路径均相对仓库根；绝对路径已替换为 <repo> / <python>）
-# 环境: Python 3.12.16 / Linux x86_64 / 2026-12-11T01:29:16Z
+# 环境: Python 3.12.16 / Linux x86_64 / 2026-12-11T01:34:27Z
 # 说明: 本单为纯函数模块，无数据库/外部服务；干净 Ubuntu + Python 3.11/3.12 的验证由 .github/workflows/ci.yml 承担。
 
 $ sh scripts/test.sh
 All checks passed!
 Success: no issues found in 16 source files
-...........................................................              [100%]
-59 passed in 1.42s
+..............................................................           [100%]
+62 passed in 1.58s
 exit=0
 
 $ python3 -m pytest -v
@@ -19,69 +19,72 @@ configfile: pyproject.toml
 testpaths: tests
 plugins: asyncio-1.5.0, cov-7.1.0, hypothesis-6.170.28, anyio-4.16.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collecting ... collected 59 items
+collecting ... collected 62 items
 
 tests/test_adversarial.py::test_list_of_dicts_is_redacted_not_copied_through PASSED [  1%]
 tests/test_adversarial.py::test_bank_card_in_free_text_is_redacted PASSED [  3%]
-tests/test_adversarial.py::test_wechat_id_in_free_text_is_redacted PASSED [  5%]
+tests/test_adversarial.py::test_wechat_id_in_free_text_is_redacted PASSED [  4%]
 tests/test_adversarial.py::test_restore_roundtrip_covers_the_new_kinds PASSED [  6%]
 tests/test_adversarial.py::test_list_of_dicts_keeps_non_string_values PASSED [  8%]
-tests/test_adversarial.py::test_unknown_field_names_are_scanned PASSED   [ 10%]
+tests/test_adversarial.py::test_unknown_field_names_are_scanned PASSED   [  9%]
 tests/test_adversarial.py::test_restore_keeps_two_digit_indexes_intact PASSED [ 11%]
-tests/test_adversarial.py::test_list_of_lists_is_descended PASSED        [ 13%]
-tests/test_adversarial.py::test_plus86_grouped_mobile_is_caught PASSED   [ 15%]
+tests/test_adversarial.py::test_list_of_lists_is_descended PASSED        [ 12%]
+tests/test_adversarial.py::test_plus86_grouped_mobile_is_caught PASSED   [ 14%]
 tests/test_adversarial.py::test_numeric_mobile_is_caught PASSED          [ 16%]
-tests/test_adversarial.py::test_double_redaction_keeps_the_first_placeholder PASSED [ 18%]
-tests/test_adversarial.py::test_address_room_in_free_text_does_not_leak PASSED [ 20%]
-tests/test_crm.py::test_records_are_grouped_by_org PASSED                [ 22%]
-tests/test_crm.py::test_static_directory_serves_one_list PASSED          [ 23%]
-tests/test_redaction.py::test_ac1_thirty_fictional_samples_have_zero_sensitive_hits_in_the_request PASSED [ 25%]
-tests/test_redaction.py::test_ac2_same_phone_three_times_uses_one_placeholder_and_restores_verbatim PASSED [ 27%]
-tests/test_redaction.py::test_ac3_visit_minutes_replaces_the_company_name PASSED [ 28%]
-tests/test_redaction.py::test_ac3_lead_enrich_keeps_the_company_name_but_still_masks_people PASSED [ 30%]
-tests/test_redaction.py::test_alias_field_names_are_redacted PASSED      [ 32%]
-tests/test_redaction.py::test_unknown_field_name_is_still_scrubbed PASSED [ 33%]
-tests/test_redaction.py::test_numeric_mobile_field_is_redacted PASSED    [ 35%]
-tests/test_redaction.py::test_amounts_and_flags_are_untouched PASSED     [ 37%]
-tests/test_redaction.py::test_mapping_stays_server_side_and_payload_carries_only_the_flag PASSED [ 38%]
-tests/test_redaction.py::test_input_payload_is_not_mutated PASSED        [ 40%]
-tests/test_redaction.py::test_same_value_in_two_fields_shares_one_placeholder PASSED [ 42%]
-tests/test_redaction.py::test_mapping_expires_after_24_hours PASSED      [ 44%]
-tests/test_redaction.py::test_placeholder_numbers_are_not_reused_after_an_entry_expires PASSED [ 45%]
-tests/test_redaction.py::test_task_ids_are_isolated PASSED               [ 47%]
-tests/test_redaction.py::test_restore_does_not_confuse_phone_1_with_phone_10 PASSED [ 49%]
-tests/test_redaction.py::test_restore_handles_adjacent_tokens PASSED     [ 50%]
-tests/test_redaction.py::test_restore_does_not_rescan_the_text_it_just_inserted PASSED [ 52%]
-tests/test_redaction.py::test_unknown_placeholder_keeps_the_output_and_sets_the_error_code PASSED [ 54%]
-tests/test_redaction.py::test_restore_returns_a_string PASSED            [ 55%]
-tests/test_redaction.py::test_nested_lists_and_dicts_are_redacted PASSED [ 57%]
-tests/test_redaction.py::test_redaction_is_idempotent PASSED             [ 59%]
-tests/test_redaction.py::test_wechat_label_is_kept_while_the_id_is_masked PASSED [ 61%]
-tests/test_redaction.py::test_formatted_mobile_and_landline_with_extension_restore_verbatim PASSED [ 62%]
-tests/test_redaction.py::test_address_in_free_text_is_redacted PASSED    [ 64%]
-tests/test_redaction.py::test_contact_dictionary_is_loaded_per_org_from_the_crm_stub PASSED [ 66%]
-tests/test_redaction.py::test_longest_contact_name_wins PASSED           [ 67%]
-tests/test_redaction.py::test_placeholders_are_numbered_per_kind PASSED  [ 69%]
-tests/test_redaction.py::test_payload_must_be_a_mapping PASSED           [ 71%]
-tests/test_redaction.py::test_org_list_is_redacted_when_the_task_does_not_allow_it PASSED [ 72%]
-tests/test_redis_store.py::test_put_and_lookup_roundtrip PASSED          [ 74%]
-tests/test_redis_store.py::test_keys_contain_the_task_id_and_the_ttl_is_set PASSED [ 76%]
-tests/test_redis_store.py::test_indexes_are_monotonic_per_task_and_kind PASSED [ 77%]
-tests/test_redis_store.py::test_a_second_worker_restores_from_shared_redis PASSED [ 79%]
-tests/test_redis_store.py::test_default_store_prefers_redis_when_a_url_is_set PASSED [ 81%]
+tests/test_adversarial.py::test_double_redaction_keeps_the_first_placeholder PASSED [ 17%]
+tests/test_adversarial.py::test_address_room_in_free_text_does_not_leak PASSED [ 19%]
+tests/test_crm.py::test_records_are_grouped_by_org PASSED                [ 20%]
+tests/test_crm.py::test_static_directory_serves_one_list PASSED          [ 22%]
+tests/test_redaction.py::test_ac1_thirty_fictional_samples_have_zero_sensitive_hits_in_the_request PASSED [ 24%]
+tests/test_redaction.py::test_ac2_same_phone_three_times_uses_one_placeholder_and_restores_verbatim PASSED [ 25%]
+tests/test_redaction.py::test_ac3_visit_minutes_replaces_the_company_name PASSED [ 27%]
+tests/test_redaction.py::test_ac3_lead_enrich_keeps_the_company_name_but_still_masks_people PASSED [ 29%]
+tests/test_redaction.py::test_alias_field_names_are_redacted PASSED      [ 30%]
+tests/test_redaction.py::test_unknown_field_name_is_still_scrubbed PASSED [ 32%]
+tests/test_redaction.py::test_numeric_mobile_field_is_redacted PASSED    [ 33%]
+tests/test_redaction.py::test_amounts_and_flags_are_untouched PASSED     [ 35%]
+tests/test_redaction.py::test_mapping_stays_server_side_and_payload_carries_only_the_flag PASSED [ 37%]
+tests/test_redaction.py::test_input_payload_is_not_mutated PASSED        [ 38%]
+tests/test_redaction.py::test_same_value_in_two_fields_shares_one_placeholder PASSED [ 40%]
+tests/test_redaction.py::test_mapping_expires_after_24_hours PASSED      [ 41%]
+tests/test_redaction.py::test_placeholder_numbers_are_not_reused_after_an_entry_expires PASSED [ 43%]
+tests/test_redaction.py::test_task_ids_are_isolated PASSED               [ 45%]
+tests/test_redaction.py::test_restore_does_not_confuse_phone_1_with_phone_10 PASSED [ 46%]
+tests/test_redaction.py::test_restore_handles_adjacent_tokens PASSED     [ 48%]
+tests/test_redaction.py::test_restore_does_not_rescan_the_text_it_just_inserted PASSED [ 50%]
+tests/test_redaction.py::test_unknown_placeholder_keeps_the_output_and_sets_the_error_code PASSED [ 51%]
+tests/test_redaction.py::test_restore_returns_a_string PASSED            [ 53%]
+tests/test_redaction.py::test_nested_lists_and_dicts_are_redacted PASSED [ 54%]
+tests/test_redaction.py::test_redaction_is_idempotent PASSED             [ 56%]
+tests/test_redaction.py::test_wechat_label_is_kept_while_the_id_is_masked PASSED [ 58%]
+tests/test_redaction.py::test_formatted_mobile_and_landline_with_extension_restore_verbatim PASSED [ 59%]
+tests/test_redaction.py::test_address_in_free_text_is_redacted PASSED    [ 61%]
+tests/test_redaction.py::test_contact_dictionary_is_loaded_per_org_from_the_crm_stub PASSED [ 62%]
+tests/test_redaction.py::test_longest_contact_name_wins PASSED           [ 64%]
+tests/test_redaction.py::test_single_character_dictionary_entry_is_ignored PASSED [ 66%]
+tests/test_redaction.py::test_address_field_is_replaced_whatever_its_format PASSED [ 67%]
+tests/test_redaction.py::test_placeholder_never_contains_the_original_value PASSED [ 69%]
+tests/test_redaction.py::test_placeholders_are_numbered_per_kind PASSED  [ 70%]
+tests/test_redaction.py::test_payload_must_be_a_mapping PASSED           [ 72%]
+tests/test_redaction.py::test_org_list_is_redacted_when_the_task_does_not_allow_it PASSED [ 74%]
+tests/test_redis_store.py::test_put_and_lookup_roundtrip PASSED          [ 75%]
+tests/test_redis_store.py::test_keys_contain_the_task_id_and_the_ttl_is_set PASSED [ 77%]
+tests/test_redis_store.py::test_indexes_are_monotonic_per_task_and_kind PASSED [ 79%]
+tests/test_redis_store.py::test_a_second_worker_restores_from_shared_redis PASSED [ 80%]
+tests/test_redis_store.py::test_default_store_prefers_redis_when_a_url_is_set PASSED [ 82%]
 tests/test_redis_store.py::test_the_in_memory_store_has_the_same_interface PASSED [ 83%]
-tests/test_redis_store.py::test_clear_task_removes_only_that_task PASSED [ 84%]
-tests/test_rules_config.py::test_default_rules_expose_the_documented_tables PASSED [ 86%]
+tests/test_redis_store.py::test_clear_task_removes_only_that_task PASSED [ 85%]
+tests/test_rules_config.py::test_default_rules_expose_the_documented_tables PASSED [ 87%]
 tests/test_rules_config.py::test_normalize_key_removes_separators_and_case PASSED [ 88%]
-tests/test_rules_config.py::test_a_new_rule_works_from_the_config_file_alone PASSED [ 89%]
+tests/test_rules_config.py::test_a_new_rule_works_from_the_config_file_alone PASSED [ 90%]
 tests/test_rules_config.py::test_exempt_field_is_left_alone PASSED       [ 91%]
 tests/test_rules_config.py::test_invalid_regex_is_rejected PASSED        [ 93%]
-tests/test_rules_config.py::test_unknown_named_group_is_rejected PASSED  [ 94%]
+tests/test_rules_config.py::test_unknown_named_group_is_rejected PASSED  [ 95%]
 tests/test_rules_config.py::test_zero_ttl_is_rejected PASSED             [ 96%]
 tests/test_rules_config.py::test_missing_file_is_reported PASSED         [ 98%]
 tests/test_redaction.py::test_ac4_no_original_sensitive_value_appears_in_the_application_log PASSED [100%]
 
-============================== 59 passed in 1.19s ==============================
+============================== 62 passed in 1.45s ==============================
 exit=0
 
 $ python3 scripts/demo.py

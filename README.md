@@ -19,7 +19,7 @@
 | 规则加载与校验 | `app/modules/sai/rules.py` | TOML → `RuleSet`；正则/种类/占位符格式错误在启动时即失败 |
 | 映射表（服务端） | `app/modules/sai/store.py`、`app/modules/sai/store_redis.py` | 内存版（测试/单进程）与 Redis 版（生产）同一接口 |
 | CRM 人名词典接口桩 | `app/modules/sai/crm.py` | `names_for_org(org_id)`，S2-CRM 未上线前的 mock |
-| 单元测试 | `tests/`（59 项） | 含 30 条虚构样例 `tests/data/fictional_samples.json` |
+| 单元测试 | `tests/`（62 项） | 含 30 条虚构样例 `tests/data/fictional_samples.json` |
 | 验收演示 | `scripts/demo.py` | 不改任何代码、不装 pytest 也能跑出 AC1~AC3 的证据 |
 | 质量门 | `scripts/test.sh`、`.github/workflows/ci.yml` | ruff + mypy + pytest；CI 在干净 Ubuntu 上跑 Python 3.11 / 3.12 |
 | 实测输出 | `docs/test-results.txt` | 本地真实执行的命令与结果（已去掉绝对路径） |
@@ -49,7 +49,7 @@ if restored.error_code == "UNKNOWN_PLACEHOLDER":           # ④ 未知占位符
 ```sh
 python3 -m pip install -r requirements.txt
 
-sh scripts/test.sh          # ruff 0 + mypy 0 + pytest（无外部服务，59 passed）
+sh scripts/test.sh          # ruff 0 + mypy 0 + pytest（无外部服务，62 passed）
 python3 -m pytest -v        # 逐条用例
 python3 scripts/demo.py     # AC1~AC4 的端到端演示（仅标准库，不需要 pytest）
 ```
@@ -178,7 +178,7 @@ fields = ["order_no"]     # 只放确证过的键名；命中后该字段原样�
 ```
 ruff check --force-exclude app tests scripts   → All checks passed!
 mypy app tests                                  → Success: no issues found in 14 source files
-pytest -v                                       → 59 passed
+pytest -v                                       → 62 passed
 scripts/demo.py                                 → samples=30 phone_hits=0 email_hits=0 id_card_hits=0 bank_hits=0
                                                   tokens=['[PHONE_1]'] restored_verbatim=True
                                                   visit_minutes=[ORG_1] / lead_enrich=星海创意科技
@@ -202,6 +202,7 @@ CI（`.github/workflows/ci.yml`）在 `ubuntu-latest` 上用 Python 3.11 与 3.1
 ## 9. 已知边界与设计取舍
 
 1. **人名词典来自 CRM**：自由文本里出现、但不在该 org 联系人表里的姓名无法识别（本单规则就是“正则 + CRM 词典”）。补人名靠补 CRM 数据，不靠猜测。
+   CJK 没有 `\b` 词边界，所以词典匹配是“字面量、只收 ≥2 字的词条、按长度从长到短一次替换”：单字词条会被忽略（否则“王”会命中任何含“王”的词），`欧阳娜娜` 不会被子串 `欧阳娜` 截断。若某姓名恰好是另一个更长姓名的子串，则按最长词优先匹配。
 2. **正文企业名候选来自载荷**：某企业名只在备注里出现、又不在任何企业名字段里时，`visit_minutes` 无法替换它。可用 `org_names=[...]` 传入本 org 的企业词典。
 3. **地址是无锚点的启发式**：`…市…区…路 9 号…` 能识别，写成“演示路九号”“三层东侧”这类没用阿拉伯数字门牌的写法在自由文本里可能漏；字段层（`address` 等）永远整值替换，不受影响。地址规则宁可多遮，回填仍逐字还原。
 4. **身份证/银行卡在自由文本里按连续数字识别**：`1101 0119 9001 0100 01` 这种人为插入空格拆开的写法不保证识别；落库字段不受影响。
