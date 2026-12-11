@@ -10,9 +10,9 @@ import fnmatch
 
 import pytest
 
-from app.redaction import Redactor
-from app.store import InMemoryMappingStore
-from app.store_redis import RedisMappingStore
+from app.modules.sai.redaction import Redactor
+from app.modules.sai.store import InMemoryMappingStore
+from app.modules.sai.store_redis import RedisMappingStore
 
 
 class FakeRedis:
@@ -103,11 +103,11 @@ def test_a_second_worker_restores_from_shared_redis() -> None:
 
 
 def test_default_store_prefers_redis_when_a_url_is_set(monkeypatch: pytest.MonkeyPatch) -> None:
-    from app import store as store_module
+    from app.modules.sai import store as store_module
 
     fake = FakeRedis()
     monkeypatch.setenv("REDACTION_REDIS_URL", "redis://127.0.0.1:6379/0")
-    monkeypatch.setattr("app.store_redis.redis_client_from_url", lambda url: fake)
+    monkeypatch.setattr("app.modules.sai.store_redis.redis_client_from_url", lambda url: fake)
     store_module.reset_default_store(None)
     try:
         selected = store_module.get_default_store()

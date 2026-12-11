@@ -14,11 +14,11 @@
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 脱敏模块 | `app/redaction.py` | `redact(payload, task_type)` / `restore(output, task_id)` |
-| 脱敏规则配置文件 | `app/redaction_rules.toml` | 字段层、正文层、企业名白名单、TTL、占位符格式 |
-| 规则加载与校验 | `app/rules.py` | TOML → `RuleSet`；正则/种类/占位符格式错误在启动时即失败 |
-| 映射表（服务端） | `app/store.py`、`app/store_redis.py` | 内存版（测试/单进程）与 Redis 版（生产）同一接口 |
-| CRM 人名词典接口桩 | `app/crm.py` | `names_for_org(org_id)`，S2-CRM 未上线前的 mock |
+| 脱敏模块 | `app/modules/sai/redaction.py` | `redact(payload, task_type)` / `restore(output, task_id)` |
+| 脱敏规则配置文件 | `app/modules/sai/redaction_rules.toml` | 字段层、正文层、企业名白名单、TTL、占位符格式 |
+| 规则加载与校验 | `app/modules/sai/rules.py` | TOML → `RuleSet`；正则/种类/占位符格式错误在启动时即失败 |
+| 映射表（服务端） | `app/modules/sai/store.py`、`app/modules/sai/store_redis.py` | 内存版（测试/单进程）与 Redis 版（生产）同一接口 |
+| CRM 人名词典接口桩 | `app/modules/sai/crm.py` | `names_for_org(org_id)`，S2-CRM 未上线前的 mock |
 | 单元测试 | `tests/`（57 项） | 含 30 条虚构样例 `tests/data/fictional_samples.json` |
 | 验收演示 | `scripts/demo.py` | 不改任何代码、不装 pytest 也能跑出 AC1~AC3 的证据 |
 | 质量门 | `scripts/test.sh`、`.github/workflows/ci.yml` | ruff + mypy + pytest；CI 在干净 Ubuntu 上跑 Python 3.11 / 3.12 |
@@ -27,7 +27,7 @@
 ## 2. 调用位置：必须在网关通用脱敏之前
 
 ```python
-from app.redaction import redact, restore
+from app.modules.sai.redaction import redact, restore
 
 task_type = "visit_minutes"           # lead_enrich / lead_dedup / quote_draft / proposal_draft ...
 payload = {"task_id": task_id, **business_payload}
@@ -58,7 +58,7 @@ python3 scripts/demo.py     # AC1~AC4 的端到端演示（仅标准库，不需
 
 ## 4. 规则表
 
-规则全部在 `app/redaction_rules.toml`。字段名先归一化（小写、去掉 `_ - 空格` 与数字），再做“精确匹配 → 后缀匹配（长后缀优先）”。
+规则全部在 `app/modules/sai/redaction_rules.toml`。字段名先归一化（小写、去掉 `_ - 空格` 与数字），再做“精确匹配 → 后缀匹配（长后缀优先）”。
 
 ### 4.1 字段层
 
@@ -191,9 +191,9 @@ CI（`.github/workflows/ci.yml`）在 `ubuntu-latest` 上用 Python 3.11 与 3.1
 
 | 对接方 | 现状 | 说明 |
 | --- | --- | --- |
-| S2-CRM（联系人） | 接口桩 `app/crm.py` | `ContactDirectory.names_for_org(org_id)`；`StubContactDirectory.from_records([{"org_id","name"}])` 供测试与联调。接真 CRM 时实现同一方法即可，脱敏逻辑不变。`redact(payload, task_type, directory=..., )` 自动用 `payload["org_id"]` 取该 org 的词典 |
+| S2-CRM（联系人） | 接口桩 `app/modules/sai/crm.py` | `ContactDirectory.names_for_org(org_id)`；`StubContactDirectory.from_records([{"org_id","name"}])` 供测试与联调。接真 CRM 时实现同一方法即可，脱敏逻辑不变。`redact(payload, task_type, directory=..., )` 自动用 `payload["org_id"]` 取该 org 的词典 |
 | S5-GW（模型网关） | 调用约定 | 本模块先执行，网关的通用脱敏在后；网关收到 `redacted=true`，不得把映射表写进 prompt/日志 |
-| Redis（映射表） | `app/store_redis.py` | 设置 `REDACTION_REDIS_URL` 或 `REDIS_URL` 即自动启用；键 `sai:redact:{task_id}:ph:{占位符}`、`:rev`、`:seq:{KIND}`，全部带 TTL。`redis` 为可选依赖，不设 URL 时用内存实现（单进程/测试） |
+| Redis（映射表） | `app/modules/sai/store_redis.py` | 设置 `REDACTION_REDIS_URL` 或 `REDIS_URL` 即自动启用；键 `sai:redact:{task_id}:ph:{占位符}`、`:rev`、`:seq:{KIND}`，全部带 TTL。`redis` 为可选依赖，不设 URL 时用内存实现（单进程/测试） |
 | AI 复核队列 | 返回值约定 | 输出含未知占位符时 `restore()` 返回 `error_code="UNKNOWN_PLACEHOLDER"` 与 `unknown_placeholders`，由调用方入队复核 |
 | 任务标识 | `payload["task_id"]` | 也可 `redact(payload, task_type, task_id=...)` 显式传入；异步任务必须在 24h 内完成回填 |
 
@@ -221,12 +221,14 @@ CI（`.github/workflows/ci.yml`）在 `ubuntu-latest` 上用 Python 3.11 与 3.1
 
 ```
 app/
-  redaction.py          redact() / restore()，字段层 + 正文层
-  redaction_rules.toml  规则配置（唯一规则来源）
-  rules.py              TOML 加载与校验
-  store.py              映射表接口 + 内存实现（默认、测试）
-  store_redis.py        Redis 实现（生产，懒加载）
-  crm.py                S2-CRM 人名词典接口桩
+  modules/sai/
+    __init__.py         包导出 redact / restore
+    redaction.py        redact() / restore()，字段层 + 正文层（需求书指定路径）
+    redaction_rules.toml  规则配置（唯一规则来源）
+    rules.py            TOML 加载与校验
+    store.py            映射表接口 + 内存实现（默认、测试）
+    store_redis.py      Redis 实现（生产，懒加载）
+    crm.py              S2-CRM 人名词典接口桩
 tests/
   data/fictional_samples.json   30 条虚构样例
   samples.py            样例加载

@@ -13,7 +13,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from app.store import InMemoryMappingStore, reset_default_store
+from app.modules.sai.store import InMemoryMappingStore, reset_default_store
 from tests.samples import sensitive_values
 
 LOG_MESSAGES: list[str] = []

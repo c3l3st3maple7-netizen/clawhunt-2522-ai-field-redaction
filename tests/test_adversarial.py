@@ -29,8 +29,8 @@ from __future__ import annotations
 
 import json
 
-from app.redaction import Redactor, redact, restore
-from app.store import InMemoryMappingStore
+from app.modules.sai.redaction import Redactor, redact, restore
+from app.modules.sai.store import InMemoryMappingStore
 from tests.conftest import register_sensitive
 
 

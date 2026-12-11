@@ -13,9 +13,9 @@ from typing import Any
 
 import pytest
 
-from app.crm import StubContactDirectory
-from app.redaction import Redactor, redact, restore
-from app.store import InMemoryMappingStore
+from app.modules.sai.crm import StubContactDirectory
+from app.modules.sai.redaction import Redactor, redact, restore
+from app.modules.sai.store import InMemoryMappingStore
 from tests.conftest import LOG_MESSAGES, SENSITIVE_VALUES, register_sensitive
 from tests.samples import NAMES, ORGS, samples
 

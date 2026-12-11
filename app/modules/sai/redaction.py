@@ -25,9 +25,9 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from app.crm import ContactDirectory
-from app.rules import RuleSet, TextPattern, default_rules
-from app.store import MappingStore, get_default_store
+from app.modules.sai.crm import ContactDirectory
+from app.modules.sai.rules import RuleSet, TextPattern, default_rules
+from app.modules.sai.store import MappingStore, get_default_store
 
 logger = logging.getLogger("app.redaction")
 

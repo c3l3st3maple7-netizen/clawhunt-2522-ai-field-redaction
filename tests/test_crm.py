@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.crm import StaticContactDirectory, StubContactDirectory
+from app.modules.sai.crm import StaticContactDirectory, StubContactDirectory
 
 
 def test_records_are_grouped_by_org() -> None:

@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app.redaction import redact, restore  # noqa: E402
-from app.rules import default_rules  # noqa: E402
-from app.store import InMemoryMappingStore  # noqa: E402
+from app.modules.sai.redaction import redact, restore  # noqa: E402
+from app.modules.sai.rules import default_rules  # noqa: E402
+from app.modules.sai.store import InMemoryMappingStore  # noqa: E402
 from tests.samples import NAMES, samples  # noqa: E402
 
 

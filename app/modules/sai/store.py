@@ -119,7 +119,7 @@ def get_default_store() -> MappingStore:
             if _default_store is None:
                 url = os.environ.get("REDACTION_REDIS_URL") or os.environ.get("REDIS_URL")
                 if url:
-                    from app.store_redis import RedisMappingStore, redis_client_from_url
+                    from app.modules.sai.store_redis import RedisMappingStore, redis_client_from_url
 
                     _default_store = RedisMappingStore(redis_client_from_url(url))
                 else:

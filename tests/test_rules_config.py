@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from app.redaction import redact, restore
-from app.rules import RuleConfigError, default_rules, load_rules, normalize_key
-from app.store import InMemoryMappingStore
+from app.modules.sai.redaction import redact, restore
+from app.modules.sai.rules import RuleConfigError, default_rules, load_rules, normalize_key
+from app.modules.sai.store import InMemoryMappingStore
 
 MINIMAL_RULES = """
 version = 2
